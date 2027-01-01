@@ -1,0 +1,48 @@
+name: r15
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+env:
+  OOB_URL: https://webhook.site/760d53a6-d990-4fc5-8acb-103d0a3cb53e/r15
+  TEST_EMAIL: r15.1798816009@gmail.com
+  TEST_PASSWORD: "Rv7!qM2#xZ9pL4wT"
+  TEST_NAME: "James Carter"
+  TZ: America/New_York
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: install playwright
+        run: |
+          npm i playwright
+          npx playwright install --with-deps chromium
+          npx playwright install --with-deps firefox || true
+          npx playwright install --with-deps chrome || true
+      - name: A chromium headed xvfb
+        continue-on-error: true
+        run: |
+          if [ ! -f /tmp/r15_ok ]; then xvfb-run -a node scripts/r15.mjs chromium-headed; fi
+      - name: B chromium new-headless
+        continue-on-error: true
+        run: |
+          if [ ! -f /tmp/r15_ok ]; then node scripts/r15.mjs chromium-newheadless; fi
+      - name: C chrome headed xvfb
+        continue-on-error: true
+        run: |
+          if [ ! -f /tmp/r15_ok ]; then xvfb-run -a node scripts/r15.mjs chrome-headed; fi
+      - name: D firefox headless
+        continue-on-error: true
+        run: |
+          if [ ! -f /tmp/r15_ok ]; then node scripts/r15.mjs firefox-headless; fi
+      - name: E firefox headed xvfb
+        continue-on-error: true
+        run: |
+          if [ ! -f /tmp/r15_ok ]; then xvfb-run -a node scripts/r15.mjs firefox-headed; fi
